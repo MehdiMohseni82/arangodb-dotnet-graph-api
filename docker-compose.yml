@@ -1,0 +1,36 @@
+version: '3.8'
+
+services:
+  arangodb:
+    image: arangodb:3.12
+    container_name: knowledge-graph-db
+    environment:
+      - ARANGO_ROOT_PASSWORD=rootpassword
+    ports:
+      - "8529:8529"
+    volumes:
+      - arangodb_data:/var/lib/arangodb3
+      - arangodb_apps:/var/lib/arangodb3-apps
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8529/_api/version"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  arangodb_data:
+  arangodb_apps:
+
+# Usage:
+# Start: docker-compose up -d
+# Stop: docker-compose down
+# View logs: docker-compose logs -f arangodb
+#
+# ArangoDB Web UI: http://localhost:8529
+# Username: root
+# Password: rootpassword
+#
+# After starting, create the database:
+# 1. Open http://localhost:8529
+# 2. Login with root/rootpassword
+# 3. Create database named "knowledge_graph"
