@@ -1,36 +1,65 @@
-version: '3.8'
+# ArangoDB with Vector Search Support
+# After starting, create vector indexes with the AQL commands below.
 
 services:
   arangodb:
     image: arangodb:3.12
-    container_name: knowledge-graph-db
+    container_name: arangodb-knowledge-graph
     environment:
-      - ARANGO_ROOT_PASSWORD=rootpassword
+      ARANGO_ROOT_PASSWORD: rootpassword
     ports:
       - "8529:8529"
     volumes:
-      - arangodb_data:/var/lib/arangodb3
-      - arangodb_apps:/var/lib/arangodb3-apps
-    healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost:8529/_api/version"]
-      interval: 10s
-      timeout: 5s
-      retries: 5
+      - arango-data:/var/lib/arangodb3
+    command: >
+      arangod
+      --server.endpoint tcp://0.0.0.0:8529
+      --experimental-vector-index true
 
 volumes:
-  arangodb_data:
-  arangodb_apps:
+  arango-data:
 
-# Usage:
-# Start: docker-compose up -d
-# Stop: docker-compose down
-# View logs: docker-compose logs -f arangodb
+# After ArangoDB starts, run these AQL queries in the Web UI
+# to create vector indexes on each vertex collection:
 #
-# ArangoDB Web UI: http://localhost:8529
-# Username: root
-# Password: rootpassword
+# FOR each collection (Concepts, Topics, Resources, Authors):
 #
-# After starting, create the database:
-# 1. Open http://localhost:8529
-# 2. Login with root/rootpassword
-# 3. Create database named "knowledge_graph"
+# db.Concepts.ensureIndex({
+#   type: "vector",
+#   fields: ["vector"],
+#   params: {
+#     metric: "cosine",
+#     dimension: 1536,
+#     nLists: 10
+#   }
+# });
+#
+# db.Topics.ensureIndex({
+#   type: "vector",
+#   fields: ["vector"],
+#   params: {
+#     metric: "cosine",
+#     dimension: 1536,
+#     nLists: 10
+#   }
+# });
+#
+# db.Resources.ensureIndex({
+#   type: "vector",
+#   fields: ["vector"],
+#   params: {
+#     metric: "cosine",
+#     dimension: 1536,
+#     nLists: 10
+#   }
+# });
+#
+# db.Authors.ensureIndex({
+#   type: "vector",
+#   fields: ["vector"],
+#   params: {
+#     metric: "cosine",
+#     dimension: 1536,
+#     nLists: 10
+#   }
+# });
